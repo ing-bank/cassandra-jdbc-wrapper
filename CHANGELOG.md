@@ -10,6 +10,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) 
 - Update Jackson dependencies to version 3.3.0.
 - Update Semver4j to version 6.1.0.
 - Update AWS Secrets Manager SDK to version 2.60.4.
+### Fixed
+- Fix a vulnerability that exposed the password and Astra token contained within the JDBC URL, when logged at the 
+  `trace` level in `JdbcUrlUtil`
+  ([GHSA-4f37-f578-947q](https://github.com/ing-bank/cassandra-jdbc-wrapper/security/advisories/GHSA-4f37-f578-947q),
+  reported by [@arpitjain099](https://github.com/arpitjain099)).
 
 ## [5.0.5] - 2026-11-01
 ### Changed
