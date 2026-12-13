@@ -51,14 +51,15 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Properties;
 import java.util.regex.Pattern;
-import java.util.stream.Collectors;
 
 import static com.ing.data.cassandra.jdbc.utils.JdbcUrlUtil.TAG_PASSWORD;
 import static com.ing.data.cassandra.jdbc.utils.JdbcUrlUtil.TAG_TOKEN;
 import static com.ing.data.cassandra.jdbc.utils.WarningConstants.DRIVER_PROPERTY_NOT_FOUND;
 import static com.ing.data.cassandra.jdbc.utils.WarningConstants.URL_REDACTION_FAILED;
+import static java.util.stream.Collectors.joining;
 import static org.apache.commons.collections4.ListUtils.emptyIfNull;
 import static org.apache.commons.lang3.StringUtils.EMPTY;
+import static org.apache.commons.lang3.StringUtils.defaultIfBlank;
 
 /**
  * A set of static utility methods and constants used by the JDBC driver.
@@ -268,7 +269,7 @@ public final class DriverUtil {
                 && metadata.fulfillAdditionalCondition(connection))
             .map(VersionedMetadata::getName)
             .sorted()
-            .collect(Collectors.joining(COMMA));
+            .collect(joining(COMMA));
     }
 
     /**
@@ -329,35 +330,62 @@ public final class DriverUtil {
      * @return The redacted JDBC URL.
      */
     public static String redactSensitiveValuesInJdbcUrl(final String jdbcUrl) {
+        if (jdbcUrl == null) {
+            return "<null>";
+        }
         if (!jdbcUrl.contains("://")) {
-            LOG.warn(URL_REDACTION_FAILED);
-            return "<invalid URL>";
+            return invalidUrlPlaceholder();
         }
         try {
             // Extract scheme as composed schemes like 'jdbc:cassandra' are not supported, then only keep the second
             // part starting with double slashes as the URI to parse.
             final String[] splitUrl = jdbcUrl.split("://");
             final URI uri = new URI("//" + splitUrl[1]);
-
             // Redact sensitive values, then re-build the entire JDBC URL.
-            final String redactedQuery = Arrays.stream(StringUtils.defaultIfBlank(uri.getQuery(), EMPTY).split("&"))
-                .map(param -> {
-                    if (param.startsWith(TAG_PASSWORD + "=")) {
-                        return TAG_PASSWORD + "=***";
-                    }
-                    if (param.startsWith(TAG_TOKEN + "=")) {
-                        return TAG_TOKEN + "=***";
-                    }
-                    return param;
-                })
-                .collect(Collectors.joining("&"));
-            return new URI(
-                splitUrl[0], uri.getAuthority(), uri.getPath(), redactedQuery, uri.getFragment()
-            ).toString();
+            final URI redactedUri = redactSensitiveValuesInJdbcUri(splitUrl[0], uri);
+            if (redactedUri == null) {
+                return invalidUrlPlaceholder();
+            }
+            return redactedUri.toString();
         } catch (final URISyntaxException e) {
-            LOG.warn(URL_REDACTION_FAILED);
-            return "<invalid URL>";
+            return invalidUrlPlaceholder();
         }
+    }
+
+    /**
+     * Returns a redacted version of the provided JDBC URI for sensitive query parameters such as passwords.
+     *
+     * @param jdbcUri The JDBC URI.
+     * @return The redacted JDBC URI or {@code null} if the URI to redact is {@code null} or invalid.
+     */
+    public static URI redactSensitiveValuesInJdbcUri(final String scheme, final URI jdbcUri) {
+        if (jdbcUri == null) {
+            return null;
+        }
+        // Redact sensitive values in query parameters, then rebuild the entire JDBC URL.
+        final String redactedQuery = Arrays.stream(defaultIfBlank(jdbcUri.getQuery(), EMPTY).split("&"))
+            .map(param -> {
+                if (param.startsWith(TAG_PASSWORD + "=")) {
+                    return TAG_PASSWORD + "=***";
+                }
+                if (param.startsWith(TAG_TOKEN + "=")) {
+                    return TAG_TOKEN + "=***";
+                }
+                return param;
+            })
+            .collect(joining("&"));
+        try {
+            return new URI(
+                scheme, jdbcUri.getAuthority(), jdbcUri.getPath(), redactedQuery, jdbcUri.getFragment()
+            );
+        } catch (final URISyntaxException e) {
+            return null;
+        }
+    }
+
+    private static String invalidUrlPlaceholder() {
+        LOG.warn(URL_REDACTION_FAILED);
+        return "<invalid URL>";
     }
 
     /**
@@ -392,7 +420,7 @@ public final class DriverUtil {
     public static String formatContactPoints(final List<ContactPoint> contactPoints) {
         return emptyIfNull(contactPoints).stream()
             .map(ContactPoint::toString)
-            .collect(Collectors.joining(", "));
+            .collect(joining(", "));
     }
 
 }

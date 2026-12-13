@@ -46,6 +46,9 @@ import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 import static com.ing.data.cassandra.jdbc.utils.DriverUtil.COMMA;
+import static com.ing.data.cassandra.jdbc.utils.DriverUtil.redactSensitiveValuesInJdbcUri;
+import static com.ing.data.cassandra.jdbc.utils.DriverUtil.redactSensitiveValuesInJdbcUrl;
+import static com.ing.data.cassandra.jdbc.utils.DriverUtil.toStringWithoutSensitiveValues;
 import static com.ing.data.cassandra.jdbc.utils.ErrorConstants.AWS_REGION_FOR_SECRET_REQUIRED;
 import static com.ing.data.cassandra.jdbc.utils.ErrorConstants.AWS_REGION_REQUIRED;
 import static com.ing.data.cassandra.jdbc.utils.ErrorConstants.BAD_KEYSPACE;
@@ -650,7 +653,8 @@ public final class JdbcUrlUtil {
         }
 
         if (LOG.isTraceEnabled()) {
-            LOG.trace("URL: '{}' parsed to: {}", url, props);
+            LOG.trace("URL: '{}' parsed to: {}",
+                redactSensitiveValuesInJdbcUrl(url), toStringWithoutSensitiveValues(props));
         }
 
         return props;
@@ -791,7 +795,8 @@ public final class JdbcUrlUtil {
         }
 
         if (LOG.isTraceEnabled()) {
-            LOG.trace("Sub-name: '{}' created from: {}", uri, props);
+            LOG.trace("Sub-name: '{}' created from: {}",
+                redactSensitiveValuesInJdbcUri(null, uri), toStringWithoutSensitiveValues(props));
         }
 
         return uri.toString();
@@ -829,7 +834,7 @@ public final class JdbcUrlUtil {
         final Map<String, String> params = new HashMap<>();
         for (final String param : query.split("&")) {
             try {
-                // Handle passwords ending with an equal sign because the the split() function just after will drop
+                // Handle passwords ending with an equal sign because the split() function just after will drop
                 // equal signs.
                 final boolean passwordEndsWithEqualSign = param.endsWith("=") && param.startsWith(KEY_PASSWORD);
                 final String[] pair = param.split("=");
