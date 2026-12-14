@@ -4,6 +4,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) and this project adheres to 
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [5.0.6] - 2026-12-14
+### Changed
+- Update Apache Commons Lang to version 3.22.0.
+- Update Jackson dependencies to version 3.3.0.
+- Update Semver4j to version 6.1.0.
+- Update AWS Secrets Manager SDK to version 2.60.4.
+### Fixed
+- Fix a vulnerability that exposed the password and Astra token contained within the JDBC URL, when logged at the 
+  `trace` level in `JdbcUrlUtil`
+  ([GHSA-4f37-f578-947q](https://github.com/ing-bank/cassandra-jdbc-wrapper/security/advisories/GHSA-4f37-f578-947q),
+  reported by [@arpitjain099](https://github.com/arpitjain099)).
+
 ## [5.0.5] - 2026-11-01
 ### Changed
 - Update Java Driver for Apache Cassandra® to version 4.19.4.
@@ -109,6 +121,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) 
 ### Removed
 - Remove deprecated protocol `jdbc:cassandra:dbaas`.
 - Remove deprecated `CassandraDataSource` constructors.
+
+## [4.16.8] - 2026-12-14
+### Changed
+- Update Apache Commons Lang to version 3.22.0.
+- Update Jackson dependencies to version 2.23.0.
+- Update AWS Secrets Manager SDK to version 2.60.4.
+### Fixed
+- Fix a vulnerability that exposed the password and Astra token contained within the JDBC URL, when logged at the
+  `trace` level in `JdbcUrlUtil`
+  ([GHSA-4f37-f578-947q](https://github.com/ing-bank/cassandra-jdbc-wrapper/security/advisories/GHSA-4f37-f578-947q),
+  reported by [@arpitjain099](https://github.com/arpitjain099)).
 
 ## [4.16.7] - 2026-11-01
 ### Changed
@@ -534,12 +557,14 @@ For this version, the changelog lists the main changes comparatively to the late
 - Fix logs in `CassandraConnection` constructor.
 
 [original project]: https://github.com/adejanovski/cassandra-jdbc-wrapper/
+[5.0.6]: https://github.com/ing-bank/cassandra-jdbc-wrapper/compare/v5.0.5...v5.0.6
 [5.0.5]: https://github.com/ing-bank/cassandra-jdbc-wrapper/compare/v5.0.4...v5.0.5
 [5.0.4]: https://github.com/ing-bank/cassandra-jdbc-wrapper/compare/v5.0.3...v5.0.4
 [5.0.3]: https://github.com/ing-bank/cassandra-jdbc-wrapper/compare/v5.0.2...v5.0.3
 [5.0.2]: https://github.com/ing-bank/cassandra-jdbc-wrapper/compare/v5.0.1...v5.0.2
 [5.0.1]: https://github.com/ing-bank/cassandra-jdbc-wrapper/compare/v5.0.0...v5.0.1
 [5.0.0]: https://github.com/ing-bank/cassandra-jdbc-wrapper/compare/v4.16.3...v5.0.0
+[4.16.8]: https://github.com/ing-bank/cassandra-jdbc-wrapper/compare/v4.16.7...v4.16.8
 [4.16.7]: https://github.com/ing-bank/cassandra-jdbc-wrapper/compare/v4.16.6...v4.16.7
 [4.16.6]: https://github.com/ing-bank/cassandra-jdbc-wrapper/compare/v4.16.5...v4.16.6
 [4.16.5]: https://github.com/ing-bank/cassandra-jdbc-wrapper/compare/v4.16.4...v4.16.5
