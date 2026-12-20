@@ -59,6 +59,7 @@ import java.util.Properties;
 import java.util.regex.Pattern;
 
 import static com.ing.data.cassandra.jdbc.utils.ErrorConstants.INVALID_COLUMN_DEFINITIONS;
+import static com.ing.data.cassandra.jdbc.utils.JdbcUrlUtil.TAG_AWS_SECRET_NAME;
 import static com.ing.data.cassandra.jdbc.utils.JdbcUrlUtil.TAG_PASSWORD;
 import static com.ing.data.cassandra.jdbc.utils.JdbcUrlUtil.TAG_TOKEN;
 import static com.ing.data.cassandra.jdbc.utils.WarningConstants.DRIVER_PROPERTY_NOT_FOUND;
@@ -71,6 +72,7 @@ import static org.apache.commons.collections4.ListUtils.emptyIfNull;
 import static org.apache.commons.lang3.StringUtils.EMPTY;
 import static org.apache.commons.lang3.StringUtils.defaultIfBlank;
 import static org.apache.commons.lang3.StringUtils.isNotBlank;
+import static org.apache.commons.lang3.Strings.CI;
 
 /**
  * A set of static utility methods and constants used by the JDBC driver.
@@ -137,6 +139,21 @@ public final class DriverUtil {
      * Single quote character.
      */
     public static final String SINGLE_QUOTE = "'";
+
+    /**
+     * Equals sign character.
+     */
+    public static final String EQUALS_SIGN = "=";
+
+    /**
+     * Ampersand character.
+     */
+    public static final String AMPERSAND = "&";
+
+    /**
+     * Redacted parameter in JDBC URL.
+     */
+    public static final String REDACTED_PARAM_VALUE = EQUALS_SIGN + "***";
 
     /**
      * Default username for connection to AstraDB instance with token.
@@ -347,6 +364,9 @@ public final class DriverUtil {
         if (withRedactedSensitiveValues.containsKey(TAG_TOKEN)) {
             withRedactedSensitiveValues.setProperty(TAG_TOKEN, "***");
         }
+        if (withRedactedSensitiveValues.containsKey(TAG_AWS_SECRET_NAME)) {
+            withRedactedSensitiveValues.setProperty(TAG_AWS_SECRET_NAME, "***");
+        }
         return withRedactedSensitiveValues.toString();
     }
 
@@ -390,17 +410,20 @@ public final class DriverUtil {
             return null;
         }
         // Redact sensitive values in query parameters, then rebuild the entire JDBC URL.
-        final String redactedQuery = Arrays.stream(defaultIfBlank(jdbcUri.getQuery(), EMPTY).split("&"))
+        final String redactedQuery = Arrays.stream(defaultIfBlank(jdbcUri.getQuery(), EMPTY).split(AMPERSAND))
             .map(param -> {
-                if (param.startsWith(TAG_PASSWORD + "=")) {
-                    return TAG_PASSWORD + "=***";
+                if (CI.startsWith(param, TAG_PASSWORD + EQUALS_SIGN)) {
+                    return TAG_PASSWORD + REDACTED_PARAM_VALUE;
                 }
-                if (param.startsWith(TAG_TOKEN + "=")) {
-                    return TAG_TOKEN + "=***";
+                if (CI.startsWith(param, TAG_TOKEN + EQUALS_SIGN)) {
+                    return TAG_TOKEN + REDACTED_PARAM_VALUE;
+                }
+                if (CI.startsWith(param, TAG_AWS_SECRET_NAME + EQUALS_SIGN)) {
+                    return TAG_AWS_SECRET_NAME + REDACTED_PARAM_VALUE;
                 }
                 return param;
             })
-            .collect(joining("&"));
+            .collect(joining(AMPERSAND));
         try {
             return new URI(
                 scheme, jdbcUri.getAuthority(), jdbcUri.getPath(), redactedQuery, jdbcUri.getFragment()
