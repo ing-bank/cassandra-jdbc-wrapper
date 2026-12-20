@@ -134,9 +134,14 @@ public final class DriverUtil {
     public static final String AMPERSAND = "&";
 
     /**
+     * Double quote character.
+     */
+    public static final char DOUBLE_QUOTE = '"';
+
+    /**
      * Redacted parameter in JDBC URL.
      */
-    public static final String REDACTED_PARAM_VALUE = EQUALS_SIGN + "***";
+    public static final String REDACTED_PARAM_VALUE = "***";
 
     /**
      * Default username for connection to AstraDB instance with token.
@@ -332,13 +337,13 @@ public final class DriverUtil {
     public static String toStringWithoutSensitiveValues(final Properties properties) {
         final Properties withRedactedSensitiveValues = (Properties) properties.clone();
         if (withRedactedSensitiveValues.containsKey(TAG_PASSWORD)) {
-            withRedactedSensitiveValues.setProperty(TAG_PASSWORD, "***");
+            withRedactedSensitiveValues.setProperty(TAG_PASSWORD, REDACTED_PARAM_VALUE);
         }
         if (withRedactedSensitiveValues.containsKey(TAG_TOKEN)) {
-            withRedactedSensitiveValues.setProperty(TAG_TOKEN, "***");
+            withRedactedSensitiveValues.setProperty(TAG_TOKEN, REDACTED_PARAM_VALUE);
         }
         if (withRedactedSensitiveValues.containsKey(TAG_AWS_SECRET_NAME)) {
-            withRedactedSensitiveValues.setProperty(TAG_AWS_SECRET_NAME, "***");
+            withRedactedSensitiveValues.setProperty(TAG_AWS_SECRET_NAME, REDACTED_PARAM_VALUE);
         }
         return withRedactedSensitiveValues.toString();
     }
@@ -386,13 +391,13 @@ public final class DriverUtil {
         final String redactedQuery = Arrays.stream(defaultIfBlank(jdbcUri.getQuery(), EMPTY).split(AMPERSAND))
             .map(param -> {
                 if (CI.startsWith(param, TAG_PASSWORD + EQUALS_SIGN)) {
-                    return TAG_PASSWORD + REDACTED_PARAM_VALUE;
+                    return TAG_PASSWORD + EQUALS_SIGN + REDACTED_PARAM_VALUE;
                 }
                 if (CI.startsWith(param, TAG_TOKEN + EQUALS_SIGN)) {
-                    return TAG_TOKEN + REDACTED_PARAM_VALUE;
+                    return TAG_TOKEN + EQUALS_SIGN + REDACTED_PARAM_VALUE;
                 }
                 if (CI.startsWith(param, TAG_AWS_SECRET_NAME + EQUALS_SIGN)) {
-                    return TAG_AWS_SECRET_NAME + REDACTED_PARAM_VALUE;
+                    return TAG_AWS_SECRET_NAME + EQUALS_SIGN + REDACTED_PARAM_VALUE;
                 }
                 return param;
             })

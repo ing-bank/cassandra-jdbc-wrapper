@@ -49,7 +49,9 @@ import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.CompletionStage;
 
-import static com.ing.data.cassandra.jdbc.utils.DriverUtil.SINGLE_QUOTE;
+import static com.ing.data.cassandra.jdbc.commands.SpecialCommandsUtil.containsSpecialCommands;
+import static com.ing.data.cassandra.jdbc.commands.SpecialCommandsUtil.getCommandExecutor;
+import static com.ing.data.cassandra.jdbc.utils.DriverUtil.DOUBLE_QUOTE;
 import static com.ing.data.cassandra.jdbc.utils.ErrorConstants.BAD_AUTO_GEN;
 import static com.ing.data.cassandra.jdbc.utils.ErrorConstants.BAD_CONCURRENCY_RS;
 import static com.ing.data.cassandra.jdbc.utils.ErrorConstants.BAD_FETCH_DIR;
@@ -64,9 +66,7 @@ import static com.ing.data.cassandra.jdbc.utils.ErrorConstants.NO_MULTIPLE;
 import static com.ing.data.cassandra.jdbc.utils.ErrorConstants.NO_RESULT_SET;
 import static com.ing.data.cassandra.jdbc.utils.ErrorConstants.TOO_MANY_QUERIES;
 import static com.ing.data.cassandra.jdbc.utils.ErrorConstants.WAS_CLOSED_STMT;
-import static com.ing.data.cassandra.jdbc.commands.SpecialCommandsUtil.containsSpecialCommands;
-import static com.ing.data.cassandra.jdbc.commands.SpecialCommandsUtil.getCommandExecutor;
-import static org.apache.commons.lang3.StringUtils.countMatches;
+import static org.apache.commons.lang3.StringUtils.isNotBlank;
 
 /**
  * Cassandra statement: implementation class for {@link Statement}.
@@ -306,31 +306,131 @@ public class CassandraStatement extends AbstractStatement
     }
 
     private List<String> splitStatements(final String cql) {
-        final String[] cqlQueries = cql.split(STATEMENTS_SEPARATOR_REGEX);
-        final List<String> cqlQueriesToExecute = new ArrayList<>(cqlQueries.length);
+        final List<String> cqlQueriesToExecute = new ArrayList<>();
+        final StringBuilder currentQuery = new StringBuilder();
+        final int length = cql.length();
+        int i = 0;
 
-        // If a query contains a semicolon character in a string value (for example 'abc;xyz'), re-merge queries
-        // wrongly split.
-        StringBuilder prevCqlQuery = new StringBuilder();
-        for (final String cqlQuery : cqlQueries) {
-            final boolean hasStringValues = cqlQuery.contains(SINGLE_QUOTE);
-            final boolean isFirstQueryPartWithIncompleteStringValue =
-                countMatches(cqlQuery, SINGLE_QUOTE) % 2 == 1 && prevCqlQuery.length() == 0;
-            final boolean isNotFirstQueryPartWithCompleteStringValue =
-                countMatches(cqlQuery, SINGLE_QUOTE) % 2 == 0 && prevCqlQuery.length() > 0;
-            final boolean isNotFirstQueryPartWithoutStringValue =
-                !prevCqlQuery.toString().isEmpty() && !cqlQuery.contains(SINGLE_QUOTE);
-
-            if ((hasStringValues && (isFirstQueryPartWithIncompleteStringValue
-                || isNotFirstQueryPartWithCompleteStringValue)) || isNotFirstQueryPartWithoutStringValue) {
-                prevCqlQuery.append(cqlQuery).append(";");
+        // Scan CQL lexically so semicolons inside quotes, dollar strings, or comments never split statements.
+        while (i < length) {
+            final int nextIndex = advanceLexicalToken(cql, i, currentQuery);
+            if (nextIndex > i) {
+                i = nextIndex;
             } else {
-                prevCqlQuery.append(cqlQuery);
-                cqlQueriesToExecute.add(prevCqlQuery.toString());
-                prevCqlQuery = new StringBuilder();
+                final char currentChar = cql.charAt(i);
+                if (currentChar == ';') {
+                    final String completedQuery = currentQuery.toString();
+                    if (isNotBlank(completedQuery)) {
+                        cqlQueriesToExecute.add(completedQuery);
+                    }
+                    currentQuery.setLength(0);
+                } else {
+                    currentQuery.append(currentChar);
+                }
+                i++;
             }
         }
+
+        final String trailingQuery = currentQuery.toString();
+        if (isNotBlank(trailingQuery)) {
+            cqlQueriesToExecute.add(trailingQuery);
+        }
         return cqlQueriesToExecute;
+    }
+
+    private int advanceLexicalToken(final String cql, final int start, final StringBuilder out) {
+        final int length = cql.length();
+        final char ch = cql.charAt(start);
+        if (ch == '\'' || ch == DOUBLE_QUOTE) {
+            return consumeDoubleQuoteToken(cql, start, ch, out);
+        }
+        if (start + 1 >= length) {
+            return start;
+        }
+        final char next = cql.charAt(start + 1);
+        if (ch == '$' && next == '$') {
+            return consumeDollarQuotedString(cql, start, out);
+        }
+        if ((ch == '-' && next == '-') || (ch == '/' && next == '/')) {
+            return consumeLineComment(cql, start, out);
+        }
+        if (ch == '/' && next == '*') {
+            return consumeBlockComment(cql, start, out);
+        }
+        return start;
+    }
+
+    private int consumeDoubleQuoteToken(
+        final String cql,
+        final int start,
+        final char quote,
+        final StringBuilder out
+    ) {
+        final int length = cql.length();
+        out.append(quote);
+        int i = start + 1;
+        while (i < length) {
+            final char ch = cql.charAt(i);
+            out.append(ch);
+            if (ch == quote) {
+                if (i + 1 < length && cql.charAt(i + 1) == quote) {
+                    out.append(quote);
+                    i += 2;
+                } else {
+                    return i + 1;
+                }
+            } else {
+                i++;
+            }
+        }
+        return length;
+    }
+
+    private int consumeDollarQuotedString(final String cql, final int start, final StringBuilder out) {
+        final int length = cql.length();
+        out.append(cql, start, start + 2);
+        int i = start + 2;
+        while (i < length) {
+            final char ch = cql.charAt(i);
+            if (ch == '$' && i + 1 < length && cql.charAt(i + 1) == '$') {
+                out.append(cql, i, i + 2);
+                return i + 2;
+            }
+            out.append(ch);
+            i++;
+        }
+        return length;
+    }
+
+    private int consumeLineComment(final String cql, final int start, final StringBuilder out) {
+        final int length = cql.length();
+        out.append(cql, start, start + 2);
+        int i = start + 2;
+        while (i < length) {
+            final char ch = cql.charAt(i);
+            out.append(ch);
+            i++;
+            if (ch == '\n' || ch == '\r') {
+                return i;
+            }
+        }
+        return length;
+    }
+
+    private int consumeBlockComment(final String cql, final int start, final StringBuilder out) {
+        final int length = cql.length();
+        out.append(cql, start, start + 2);
+        int i = start + 2;
+        while (i < length) {
+            final char ch = cql.charAt(i);
+            if (ch == '*' && i + 1 < length && cql.charAt(i + 1) == '/') {
+                out.append(cql, i, i + 2);
+                return i + 2;
+            }
+            out.append(ch);
+            i++;
+        }
+        return length;
     }
 
     private void doExecute(final String cql) throws SQLException {

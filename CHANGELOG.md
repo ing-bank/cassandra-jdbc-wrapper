@@ -4,11 +4,15 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) and this project adheres to 
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [4.16.9] - Unreleased
+## [4.16.9] - 2026-12-22
 ### Changed
 - Update Jackson dependencies to version 2.23.1.
 - Update AWS Secrets Manager SDK to version 2.61.3.
 ### Fixed
+- Fix a vulnerability that allowed CQL injection via non-lexical query processing in 
+  `CassandraStatement.splitStatements()`
+  ([GHSA-p3f7-wprw-6gqp](https://github.com/ing-bank/cassandra-jdbc-wrapper/security/advisories/GHSA-p3f7-wprw-6gqp),
+  reported by [@boy00720](https://github.com/boy00720)).
 - Fix a vulnerability that allowed bypassing the redaction of sensitive values in logs by using case variants of URL
   parameter names
   ([GHSA-659c-qvp5-jjq4](https://github.com/ing-bank/cassandra-jdbc-wrapper/security/advisories/GHSA-659c-qvp5-jjq4),
