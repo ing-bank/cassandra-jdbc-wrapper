@@ -56,6 +56,7 @@ import static com.ing.data.cassandra.jdbc.utils.ErrorConstants.INVALID_CONTACT_P
 import static com.ing.data.cassandra.jdbc.utils.ErrorConstants.SECURECONENCTBUNDLE_REQUIRED;
 import static com.ing.data.cassandra.jdbc.utils.ErrorConstants.URI_IS_SIMPLE;
 import static com.ing.data.cassandra.jdbc.utils.JdbcUrlUtil.PROTOCOL;
+import static com.ing.data.cassandra.jdbc.utils.JdbcUrlUtil.TAG_AWS_SECRET_NAME;
 import static com.ing.data.cassandra.jdbc.utils.JdbcUrlUtil.TAG_CLOUD_SECURE_CONNECT_BUNDLE;
 import static com.ing.data.cassandra.jdbc.utils.JdbcUrlUtil.TAG_CONSISTENCY_LEVEL;
 import static com.ing.data.cassandra.jdbc.utils.JdbcUrlUtil.TAG_CONTACT_POINTS;
@@ -175,6 +176,7 @@ class UtilsUnitTest {
 
     private static final String SECRET_TOKEN_VALUE = "AstraCS:SECRET_TOKEN_VALUE_1234567890";
     private static final String SECRET_PASSWORD_VALUE = "Test-Password";
+    private static final String SECRET_AWS_SECRET_NAME_VALUE = "AwsSecret-Test";
     private static final String TEST_USER_VALUE = "test_user";
 
     @SuppressWarnings("unchecked")
@@ -409,16 +411,22 @@ class UtilsUnitTest {
         assertThat(parsedCodecs.get(0), instanceOf(ValidTestCodec.class));
     }
 
-    @Test
-    void givenJdbcUrlWithSensitiveValues_whenRedactSensitiveValues_returnRedactedUrl() {
-        final String urlWithSensitiveValues = format(
-            "jdbc:cassandra://host:9042/ks?user={0}&token={1}&password={2}",
-            TEST_USER_VALUE, SECRET_TOKEN_VALUE, SECRET_PASSWORD_VALUE);
+    @ValueSource(strings = {
+        "jdbc:cassandra://host:9042/ks?user={0}&token={1}&password={2}&awsSecretName={3}",
+        "jdbc:cassandra://host:9042/ks?user={0}&Token={1}&Password={2}&AwsSecretName={3}",
+        "jdbc:cassandra://host:9042/ks?user={0}&TOKEN={1}&PASSWORD={2}&AWSSECRETNAME={3}",
+    })
+    @ParameterizedTest
+    void givenJdbcUrlWithSensitiveValues_whenRedactSensitiveValues_returnRedactedUrl(final String jdbcUrl) {
+        final String urlWithSensitiveValues = format(jdbcUrl,
+            TEST_USER_VALUE, SECRET_TOKEN_VALUE, SECRET_PASSWORD_VALUE, SECRET_AWS_SECRET_NAME_VALUE);
         final String redactedUrl = redactSensitiveValuesInJdbcUrl(urlWithSensitiveValues);
         assertFalse(redactedUrl.contains(SECRET_TOKEN_VALUE));
         assertFalse(redactedUrl.contains(SECRET_PASSWORD_VALUE));
+        assertFalse(redactedUrl.contains(SECRET_AWS_SECRET_NAME_VALUE));
         assertTrue(redactedUrl.contains(TEST_USER_VALUE));
-        assertEquals("jdbc:cassandra://host:9042/ks?user=test_user&token=***&password=***", redactedUrl);
+        assertEquals("jdbc:cassandra://host:9042/ks?user=test_user&token=***&password=***&awsSecretName=***",
+            redactedUrl);
     }
 
     @Test
@@ -426,10 +434,12 @@ class UtilsUnitTest {
         final Properties props = new Properties();
         props.setProperty(TAG_TOKEN, SECRET_TOKEN_VALUE);
         props.setProperty(TAG_PASSWORD, SECRET_PASSWORD_VALUE);
+        props.setProperty(TAG_AWS_SECRET_NAME, SECRET_AWS_SECRET_NAME_VALUE);
         props.setProperty(TAG_USER, TEST_USER_VALUE);
         final String redactedProps = toStringWithoutSensitiveValues(props);
         assertFalse(redactedProps.contains(SECRET_TOKEN_VALUE));
         assertFalse(redactedProps.contains(SECRET_PASSWORD_VALUE));
+        assertFalse(redactedProps.contains(SECRET_AWS_SECRET_NAME_VALUE));
         assertTrue(redactedProps.contains(TEST_USER_VALUE));
     }
 }

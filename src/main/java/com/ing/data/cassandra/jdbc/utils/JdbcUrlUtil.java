@@ -45,7 +45,9 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
+import static com.ing.data.cassandra.jdbc.utils.DriverUtil.AMPERSAND;
 import static com.ing.data.cassandra.jdbc.utils.DriverUtil.COMMA;
+import static com.ing.data.cassandra.jdbc.utils.DriverUtil.EQUALS_SIGN;
 import static com.ing.data.cassandra.jdbc.utils.DriverUtil.redactSensitiveValuesInJdbcUri;
 import static com.ing.data.cassandra.jdbc.utils.DriverUtil.redactSensitiveValuesInJdbcUrl;
 import static com.ing.data.cassandra.jdbc.utils.DriverUtil.toStringWithoutSensitiveValues;
@@ -813,7 +815,7 @@ public final class JdbcUrlUtil {
         final StringBuilder sb = new StringBuilder();
         final String consistency = props.getProperty(TAG_CONSISTENCY_LEVEL);
         if (StringUtils.isNotBlank(consistency)) {
-            sb.append(KEY_CONSISTENCY).append("=").append(consistency);
+            sb.append(KEY_CONSISTENCY).append(EQUALS_SIGN).append(consistency);
         }
         if (sb.length() > 0) {
             return sb.toString().trim();
@@ -832,18 +834,18 @@ public final class JdbcUrlUtil {
      */
     static Map<String, String> parseQueryPart(final String query) throws SQLException {
         final Map<String, String> params = new HashMap<>();
-        for (final String param : query.split("&")) {
+        for (final String param : query.split(AMPERSAND)) {
             try {
                 // Handle passwords ending with an equal sign because the split() function just after will drop
                 // equal signs.
-                final boolean passwordEndsWithEqualSign = param.endsWith("=") && param.startsWith(KEY_PASSWORD);
-                final String[] pair = param.split("=");
+                final boolean passwordEndsWithEqualSign = param.endsWith(EQUALS_SIGN) && param.startsWith(KEY_PASSWORD);
+                final String[] pair = param.split(EQUALS_SIGN);
                 final String key = URLDecoder.decode(pair[0], StandardCharsets.UTF_8.displayName()).toLowerCase();
                 String value = EMPTY;
                 if (pair.length > 1) {
                     value = URLDecoder.decode(pair[1], StandardCharsets.UTF_8.displayName());
                     if (passwordEndsWithEqualSign) {
-                        value += "=";
+                        value += EQUALS_SIGN;
                     }
                 }
                 params.put(key, value);

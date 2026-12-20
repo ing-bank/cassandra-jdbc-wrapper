@@ -4,6 +4,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) and this project adheres to 
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [4.16.9] - Unreleased
+### Changed
+- Update Jackson dependencies to version 2.23.1.
+- Update AWS Secrets Manager SDK to version 2.61.3.
+### Fixed
+- Fix a vulnerability that allowed bypassing the redaction of sensitive values in logs by using case variants of URL
+  parameter names
+  ([GHSA-659c-qvp5-jjq4](https://github.com/ing-bank/cassandra-jdbc-wrapper/security/advisories/GHSA-659c-qvp5-jjq4),
+  reported by [@bschoening](https://github.com/bschoening)).
+- Include `awsSecretName` parameter in the list of values redacted in logs.
+
 ## [4.16.8] - 2026-12-14
 ### Changed
 - Update Apache Commons Lang to version 3.22.0.
@@ -59,7 +70,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) 
 ### Changed
 - Update Java Driver for Apache Cassandra® to version 4.19.2.
 ### Fixed
-- Fix issue [#86](https://github.com/ing-bank/cassandra-jdbc-wrapper/issues/86): return the expected value for 
+- Fix issue [#86](https://github.com/ing-bank/cassandra-jdbc-wrapper/issues/86): return the expected value for
   `Statement.getUpdateCount()` method in accordance with the selected compliance mode.
 
 ## [4.16.1] - 2025-10-25
@@ -290,7 +301,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) 
   - Fix issue [#31](https://github.com/ing-bank/cassandra-jdbc-wrapper/issues/31) to return a 1-based index value.
   - Return a result even if there's no row in the result set but the column exist in the statement.
   - Fix the exception thrown by the method when the given column name does not exist in the result set (was an
-    `IllegalArgumentException` instead of an `SQLException`.
+    `IllegalArgumentException` instead of an `SQLException`).
 
 ## [4.10.0] - 2023-09-30
 ### Added
@@ -315,7 +326,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) 
 - Fix issue [#25](https://github.com/ing-bank/cassandra-jdbc-wrapper/issues/25) causing failure when running with
   Liquibase. The fix includes several changes:
   - fixes result sets and statements closing.
-  - introduces a new behaviour in Liquibase compliance mode to run multiple queries in the same statement synchronously
+  - introduces a new behavior in Liquibase compliance mode to run multiple queries in the same statement synchronously
     (by default, they are executed asynchronously).
   - returns the schema name instead of `null` when the method `CassandraConnection.getCatalog()` is called in Liquibase
     compliance mode.
@@ -370,8 +381,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) 
 ## [4.7.0] - 2022-09-23
 ### Added
 - Add a system of compliance mode with the query parameter `compliancemode`: for some usages (for example with 
-  Liquibase), some default behaviours of the JDBC implementation have to be adapted. See the readme file for details 
-  about the overridable behaviours and the available compliance modes. See pull request
+  Liquibase), some default behaviors of the JDBC implementation have to be adapted. See the readme file for details 
+  about the overridable behaviors and the available compliance modes. See pull request
   [#8](https://github.com/ing-bank/cassandra-jdbc-wrapper/pull/8).
 - Add an additional `CassandraConnection` constructor using a pre-existing session (see pull request
   [#8](https://github.com/ing-bank/cassandra-jdbc-wrapper/pull/8)).
@@ -439,6 +450,7 @@ For this version, the changelog lists the main changes comparatively to the late
 - Fix logs in `CassandraConnection` constructor.
 
 [original project]: https://github.com/adejanovski/cassandra-jdbc-wrapper/
+[4.16.9]: https://github.com/ing-bank/cassandra-jdbc-wrapper/compare/v4.16.8...v4.16.9
 [4.16.8]: https://github.com/ing-bank/cassandra-jdbc-wrapper/compare/v4.16.7...v4.16.8
 [4.16.7]: https://github.com/ing-bank/cassandra-jdbc-wrapper/compare/v4.16.6...v4.16.7
 [4.16.6]: https://github.com/ing-bank/cassandra-jdbc-wrapper/compare/v4.16.5...v4.16.6
