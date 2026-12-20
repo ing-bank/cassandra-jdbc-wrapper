@@ -15,7 +15,6 @@
 
 package com.ing.data.cassandra.jdbc;
 
-import org.apache.commons.lang3.StringUtils;
 
 import java.io.InputStream;
 import java.io.Reader;
@@ -147,24 +146,37 @@ abstract class AbstractStatement implements Wrapper {
      * @throws NullPointerException if the identifier is {@code null}.
      */
     public String enquoteIdentifier(final String identifier, final boolean alwaysQuote) throws SQLException {
-        if (isCqlIdentifierLengthValid(identifier)) {
-            if (isSimpleIdentifier(identifier)) {
-                if (alwaysQuote) {
-                    return wrap(identifier, '"');
-                }
-                return identifier;
-            } else {
-                final String unquotedIdentifier = StringUtils.unwrap(identifier, '"');
-                if (!identifier.contains("\u0000")
-                    && VALID_QUOTED_CQL_IDENTIFIER_PATTERN.matcher(unquotedIdentifier).matches()) {
-                    return StringUtils.wrapIfMissing(identifier, '"');
-                } else {
-                    throw new SQLException(INVALID_CQL_IDENTIFIER);
-                }
-            }
-        } else {
+        if (!isCqlIdentifierLengthValid(identifier)) {
             throw new SQLException(INVALID_CQL_IDENTIFIER);
         }
+        if (isSimpleIdentifier(identifier)) {
+            if (alwaysQuote) {
+                return wrap(identifier, '"');
+            }
+            return identifier;
+        }
+        if (identifier.contains("\u0000")) {
+            throw new SQLException(INVALID_CQL_IDENTIFIER);
+        }
+        final int length = identifier.length();
+        final char quote = '"';
+        final boolean hasQuoteEdges = length > 0
+            && (identifier.charAt(0) == quote || identifier.charAt(length - 1) == quote);
+        if (hasQuoteEdges) {
+            // Only accept already-delimited identifiers that start and end with matching double quotes.
+            if (length >= 3
+                && identifier.charAt(0) == quote
+                && identifier.charAt(length - 1) == quote
+                && VALID_QUOTED_CQL_IDENTIFIER_PATTERN.matcher(identifier.substring(1, length - 1)).matches()) {
+                return identifier;
+            }
+            throw new SQLException(INVALID_CQL_IDENTIFIER);
+        }
+        if (identifier.indexOf(quote) < 0
+            && VALID_QUOTED_CQL_IDENTIFIER_PATTERN.matcher(identifier).matches()) {
+            return wrap(identifier, quote);
+        }
+        throw new SQLException(INVALID_CQL_IDENTIFIER);
     }
 
     /**
