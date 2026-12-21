@@ -49,6 +49,7 @@ import static com.datastax.oss.driver.api.core.config.DefaultDriverOption.REQUES
 import static com.datastax.oss.driver.internal.core.util.concurrent.CompletableFutures.getUninterruptibly;
 import static com.ing.data.cassandra.jdbc.commands.SpecialCommandsUtil.containsSpecialCommands;
 import static com.ing.data.cassandra.jdbc.commands.SpecialCommandsUtil.getCommandExecutor;
+import static com.ing.data.cassandra.jdbc.utils.DriverUtil.DOUBLE_QUOTE;
 import static com.ing.data.cassandra.jdbc.utils.DriverUtil.traceCqlQuery;
 import static com.ing.data.cassandra.jdbc.utils.ErrorConstants.BAD_AUTO_GEN;
 import static com.ing.data.cassandra.jdbc.utils.ErrorConstants.BAD_CONCURRENCY_RS;
@@ -337,8 +338,8 @@ public class CassandraStatement extends AbstractStatement
     private int advanceLexicalToken(final String cql, final int start, final StringBuilder out) {
         final int length = cql.length();
         final char ch = cql.charAt(start);
-        if (ch == '\'' || ch == '"') {
-            return consumeDoubledQuoteToken(cql, start, ch, out);
+        if (ch == '\'' || ch == DOUBLE_QUOTE) {
+            return consumeDoubleQuoteToken(cql, start, ch, out);
         }
         if (start + 1 >= length) {
             return start;
@@ -356,7 +357,7 @@ public class CassandraStatement extends AbstractStatement
         return start;
     }
 
-    private int consumeDoubledQuoteToken(
+    private int consumeDoubleQuoteToken(
         final String cql,
         final int start,
         final char quote,

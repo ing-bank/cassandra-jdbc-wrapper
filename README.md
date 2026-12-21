@@ -177,6 +177,7 @@ We use [SemVer](http://semver.org/) for versioning.
 * Lik Dan - **[@LikDan](https://github.com/LikDan)**
 * Muskan Maheshwari - **[@Muskan02](https://github.com/Muskan02)**
 * Filipe Lautert - **[@filipelautert](https://github.com/filipelautert)**
+* WillieChu - **[@boy00720](https://github.com/boy00720)**
 
 And special thanks to the developer of the original project on which is based this one:
 * Alexander Dejanovski - **[@adejanovski](https://github.com/adejanovski)**
