@@ -5,7 +5,7 @@
 
 	<groupId>com.ing.data</groupId>
 	<artifactId>cassandra-jdbc-wrapper</artifactId>
-    <version>5.0.6</version>
+    <version>5.0.7</version>
 	<packaging>jar</packaging>
 
     <name>Cassandra JDBC Wrapper</name>
