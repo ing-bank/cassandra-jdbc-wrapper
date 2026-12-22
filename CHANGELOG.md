@@ -138,7 +138,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) 
 - Remove deprecated protocol `jdbc:cassandra:dbaas`.
 - Remove deprecated `CassandraDataSource` constructors.
 
-## [4.16.9] - Unreleased
+## [4.16.9] - 2026-12-22
 ### Changed
 - Update Jackson dependencies to version 2.23.1.
 - Update AWS Secrets Manager SDK to version 2.61.3.
