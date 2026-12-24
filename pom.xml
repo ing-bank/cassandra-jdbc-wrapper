@@ -269,11 +269,24 @@
                     <groupId>software.amazon.awssdk</groupId>
                 </exclusion>
                 <!-- The plugin still depends on the DataStax driver (com.datastax.oss), which is not mediated with the
-                 Apache one (org.apache.cassandra) declared above, so exclude it to avoid both drivers on the
+                 Apache one (org.apache.cassandra) declared above, so exclude it to avoid both drivers in the
                  classpath. -->
                 <exclusion>
                     <artifactId>java-driver-core</artifactId>
                     <groupId>com.datastax.oss</groupId>
+                </exclusion>
+                <!-- Exclude irrelevant old Jackson dependencies. -->
+                <exclusion>
+                    <artifactId>jackson-annotations</artifactId>
+                    <groupId>com.fasterxml.jackson.core</groupId>
+                </exclusion>
+                <exclusion>
+                    <artifactId>jackson-core</artifactId>
+                    <groupId>com.fasterxml.jackson.core</groupId>
+                </exclusion>
+                <exclusion>
+                    <artifactId>jackson-databind</artifactId>
+                    <groupId>com.fasterxml.jackson.core</groupId>
                 </exclusion>
             </exclusions>
         </dependency>

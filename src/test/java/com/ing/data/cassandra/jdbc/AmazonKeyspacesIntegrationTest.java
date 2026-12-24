@@ -119,20 +119,34 @@ class AmazonKeyspacesIntegrationTest {
          *    cassandra.af-south-1.api.aws
          *    cassandra.ap-east-1.amazonaws.com
          *    cassandra.ap-east-1.api.aws
+         *    cassandra.ap-east-2.api.aws
          *    cassandra.ap-south-1.amazonaws.com
          *    cassandra.ap-south-1.api.aws
          *    cassandra.ap-northeast-1.amazonaws.com
          *    cassandra.ap-northeast-1.api.aws
          *    cassandra.ap-northeast-2.amazonaws.com
          *    cassandra.ap-northeast-2.api.aws
+         *    cassandra.ap-northeast-3.api.aws
          *    cassandra.ap-southeast-1.amazonaws.com
          *    cassandra.ap-southeast-1.api.aws
          *    cassandra.ap-southeast-2.amazonaws.com
          *    cassandra.ap-southeast-2.api.aws
+         *    cassandra.ap-southeast-3.api.aws
+         *    cassandra.ap-southeast-4.api.aws
+         *    cassandra.ap-southeast-5.amazonaws.com
+         *    cassandra.ap-southeast-5.api.aws
+         *    cassandra.ap-southeast-6.api.aws
+         *    cassandra.ap-southeast-7.amazonaws.com
+         *    cassandra.ap-southeast-7.api.aws
          *    cassandra.ca-central-1.amazonaws.com
          *    cassandra.ca-central-1.api.aws
+         *    cassandra.ca-west-1.amazonaws.com
+         *    cassandra.ca-west-1.api.aws
+         *    cassandra-fips.ca-west-1.amazonaws.com
+         *    cassandra-fips.ca-west-1.api.aws
          *    cassandra.eu-central-1.amazonaws.com
          *    cassandra.eu-central-1.api.aws
+         *    cassandra.eu-central-2.api.aws
          *    cassandra.eu-west-1.amazonaws.com
          *    cassandra.eu-west-1.api.aws
          *    cassandra.eu-west-2.amazonaws.com
@@ -141,10 +155,14 @@ class AmazonKeyspacesIntegrationTest {
          *    cassandra.eu-west-3.api.aws
          *    cassandra.eu-north-1.amazonaws.com
          *    cassandra.eu-north-1.api.aws
+         *    cassandra.eu-south-1.api.aws
+         *    cassandra.eu-south-2.api.aws
+         *    cassandra.il-central-1.api.aws
          *    cassandra.me-south-1.amazonaws.com
          *    cassandra.me-south-1.api.aws
          *    cassandra.me-central-1.amazonaws.com
          *    cassandra.me-central-1.api.aws
+         *    cassandra.mx-central-1.api.aws
          *    cassandra.sa-east-1.amazonaws.com
          *    cassandra.sa-east-1.api.aws
          *
@@ -158,7 +176,7 @@ class AmazonKeyspacesIntegrationTest {
          *    cassandra.cn-north-1.amazonaws.com.cn
          *    cassandra.cn-northwest-1.amazonaws.com.cn
          *
-         * See: https://docs.aws.amazon.com/keyspaces/latest/devguide/programmatic.endpoints.html (Jan. 2026)
+         * See: https://docs.aws.amazon.com/keyspaces/latest/devguide/programmatic.endpoints.html (Dec. 2026)
          */
 
         if (canRunTests()) {

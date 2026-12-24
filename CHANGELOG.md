@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) and this project adheres to 
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## Unreleased
+### Changed
+- Update supported hosts for Amazon Keyspaces: add `ap-east-2`, `ap-northeast-3`, `ap-southeast-3`, `ap-southeast-4`,
+  `ap-southeast-5`, `ap-southeast-6`, `ap-southeast-7`, `ca-west-1`, `eu-central-2`, `eu-south-1`, `eu-south-2`, 
+  `il-central-1`, and `mx-central-1`.
+
 ## [5.0.7] - 2026-12-22
 ### Changed
 - Update Jackson dependencies to version 3.3.1.

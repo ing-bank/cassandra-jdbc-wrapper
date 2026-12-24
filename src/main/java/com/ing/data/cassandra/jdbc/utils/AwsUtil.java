@@ -47,12 +47,11 @@ public final class AwsUtil {
         // Private constructor to hide the public one.
     }
 
-
     /**
      * Lists all the valid hosts for Amazon Keyspaces.
      * <p>
      *     See: <a href="https://docs.aws.amazon.com/keyspaces/latest/devguide/programmatic.endpoints.html">
-     *     List of Amazon Keyspaces endpoints</a> (last update: January 2026).
+     *     List of Amazon Keyspaces endpoints</a> (last update: December 2026).
      * </p>
      *
      * @return All the valid hosts for Amazon Keyspaces.
@@ -75,20 +74,34 @@ public final class AwsUtil {
         hosts.add("cassandra.af-south-1.api.aws");
         hosts.add("cassandra.ap-east-1.amazonaws.com");
         hosts.add("cassandra.ap-east-1.api.aws");
+        hosts.add("cassandra.ap-east-2.api.aws");
         hosts.add("cassandra.ap-south-1.amazonaws.com");
         hosts.add("cassandra.ap-south-1.api.aws");
         hosts.add("cassandra.ap-northeast-1.amazonaws.com");
         hosts.add("cassandra.ap-northeast-1.api.aws");
         hosts.add("cassandra.ap-northeast-2.amazonaws.com");
         hosts.add("cassandra.ap-northeast-2.api.aws");
+        hosts.add("cassandra.ap-northeast-3.api.aws");
         hosts.add("cassandra.ap-southeast-1.amazonaws.com");
         hosts.add("cassandra.ap-southeast-1.api.aws");
         hosts.add("cassandra.ap-southeast-2.amazonaws.com");
         hosts.add("cassandra.ap-southeast-2.api.aws");
+        hosts.add("cassandra.ap-southeast-3.api.aws");
+        hosts.add("cassandra.ap-southeast-4.api.aws");
+        hosts.add("cassandra.ap-southeast-5.amazonaws.com");
+        hosts.add("cassandra.ap-southeast-5.api.aws");
+        hosts.add("cassandra.ap-southeast-6.api.aws");
+        hosts.add("cassandra.ap-southeast-7.amazonaws.com");
+        hosts.add("cassandra.ap-southeast-7.api.aws");
         hosts.add("cassandra.ca-central-1.amazonaws.com");
         hosts.add("cassandra.ca-central-1.api.aws");
+        hosts.add("cassandra.ca-west-1.amazonaws.com");
+        hosts.add("cassandra.ca-west-1.api.aws");
+        hosts.add("cassandra-fips.ca-west-1.amazonaws.com");
+        hosts.add("cassandra-fips.ca-west-1.api.aws");
         hosts.add("cassandra.eu-central-1.amazonaws.com");
         hosts.add("cassandra.eu-central-1.api.aws");
+        hosts.add("cassandra.eu-central-2.api.aws");
         hosts.add("cassandra.eu-west-1.amazonaws.com");
         hosts.add("cassandra.eu-west-1.api.aws");
         hosts.add("cassandra.eu-west-2.amazonaws.com");
@@ -97,10 +110,14 @@ public final class AwsUtil {
         hosts.add("cassandra.eu-west-3.api.aws");
         hosts.add("cassandra.eu-north-1.amazonaws.com");
         hosts.add("cassandra.eu-north-1.api.aws");
+        hosts.add("cassandra.eu-south-1.api.aws");
+        hosts.add("cassandra.eu-south-2.api.aws");
+        hosts.add("cassandra.il-central-1.api.aws");
         hosts.add("cassandra.me-south-1.amazonaws.com");
         hosts.add("cassandra.me-south-1.api.aws");
         hosts.add("cassandra.me-central-1.amazonaws.com");
         hosts.add("cassandra.me-central-1.api.aws");
+        hosts.add("cassandra.mx-central-1.api.aws");
         hosts.add("cassandra.sa-east-1.amazonaws.com");
         hosts.add("cassandra.sa-east-1.api.aws");
         hosts.add("cassandra.us-gov-east-1.amazonaws.com");
