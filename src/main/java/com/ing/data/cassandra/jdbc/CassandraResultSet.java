@@ -343,7 +343,7 @@ public class CassandraResultSet extends AbstractResultSet
                 }
             }
         } else {
-            last();
+            successfulMove = last();
             for (int i = 1; i < -row; i++) {
                 successfulMove = previous();
                 if (!successfulMove) {
@@ -1633,7 +1633,7 @@ public class CassandraResultSet extends AbstractResultSet
      * @return {@code true} if there is still rows to iterate over, {@code false} otherwise.
      */
     protected boolean hasMoreRows() {
-        return this.rowsIterator != null
+        return this.rowsIterator != null && this.rowNumber != Integer.MAX_VALUE
             && (this.rowsIterator.hasNext() || this.rowNumber == 0 && this.currentRow != null);
     }
 
@@ -1692,8 +1692,9 @@ public class CassandraResultSet extends AbstractResultSet
     public synchronized boolean next() throws SQLException {
         checkNotClosed();
         if (hasMoreRows()) {
-            // 'goToNextRow()' is called upon init to set up the metadata fields; so skip the first call.
-            if (this.rowNumber != 0) {
+            // 'goToNextRow()' is called upon init to set up the metadata fields; so skip the first call,
+            // unless the cursor has been moved before the first row since then.
+            if (this.rowNumber != 0 || this.currentRow == null) {
                 goToNextRow();
             }
             this.rowNumber++;
@@ -1718,6 +1719,7 @@ public class CassandraResultSet extends AbstractResultSet
         }
         this.rowsIterator.previous();
         this.rowNumber--;
+        this.currentRow = this.rows.get(this.rowNumber - 1);
         return true;
     }
 

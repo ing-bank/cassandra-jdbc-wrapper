@@ -371,6 +371,64 @@ class ResultSetUnitTest extends UsingCassandraContainerTest {
     }
 
     @Test
+    void givenScrollableStatement_whenMoveCursor_returnValuesOfCurrentRow() throws SQLException {
+        final Statement insertStatement = sqlConnection.createStatement();
+        insertStatement.execute("CREATE TABLE test_scroll (part int, keyname text, PRIMARY KEY (part, keyname))");
+        for (int i = 1; i <= 5; i++) {
+            insertStatement.addBatch("INSERT INTO test_scroll (part, keyname) VALUES(1, 'key" + i + "')");
+        }
+        insertStatement.executeBatch();
+        insertStatement.close();
+
+        final String cql = "SELECT keyname FROM test_scroll WHERE part = 1";
+        final Statement selectStatement = sqlConnection.createStatement(TYPE_SCROLL_SENSITIVE, CONCUR_READ_ONLY);
+        final ResultSet rs = selectStatement.executeQuery(cql);
+
+        // Go to the last row to count the rows, then read them all from the beginning.
+        assertTrue(rs.last());
+        assertEquals(5, rs.getRow());
+        assertEquals("key5", rs.getString("keyname"));
+        rs.beforeFirst();
+        for (int i = 1; i <= 5; i++) {
+            assertTrue(rs.next());
+            assertEquals(i, rs.getRow());
+            assertEquals("key" + i, rs.getString("keyname"));
+        }
+        assertTrue(rs.isLast());
+        assertFalse(rs.next());
+
+        // Read all the rows backward from the end of the result set.
+        for (int i = 5; i > 0; i--) {
+            assertTrue(rs.previous());
+            assertEquals(i, rs.getRow());
+            assertEquals("key" + i, rs.getString("keyname"));
+        }
+        assertFalse(rs.previous());
+
+        assertTrue(rs.first());
+        assertEquals("key1", rs.getString("keyname"));
+        assertTrue(rs.absolute(3));
+        assertEquals("key3", rs.getString("keyname"));
+        assertTrue(rs.relative(-1));
+        assertEquals("key2", rs.getString("keyname"));
+        assertTrue(rs.relative(2));
+        assertEquals("key4", rs.getString("keyname"));
+        rs.beforeFirst();
+        assertTrue(rs.absolute(-1));
+        assertEquals("key5", rs.getString("keyname"));
+
+        // Go after the last row: there is no next row, and the previous one is the last row.
+        rs.afterLast();
+        assertFalse(rs.next());
+        assertTrue(rs.isAfterLast());
+        assertTrue(rs.previous());
+        assertEquals("key5", rs.getString("keyname"));
+
+        rs.close();
+        selectStatement.close();
+    }
+
+    @Test
     void givenScrollableStatementWithEmptyResultSet_whenMoveCursor_doNothing() throws SQLException {
         final String cql = "SELECT keyname FROM cf_test1 WHERE keyname = 'not found'";
         final Statement selectStatement = sqlConnection.createStatement(TYPE_SCROLL_SENSITIVE, CONCUR_READ_ONLY);
