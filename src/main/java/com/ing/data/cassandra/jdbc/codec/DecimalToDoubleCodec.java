@@ -19,13 +19,12 @@ import com.datastax.oss.driver.api.core.ProtocolVersion;
 import com.datastax.oss.driver.api.core.type.DataType;
 import com.datastax.oss.driver.api.core.type.DataTypes;
 import com.datastax.oss.driver.api.core.type.codec.TypeCodec;
+import com.datastax.oss.driver.api.core.type.codec.TypeCodecs;
 import com.datastax.oss.driver.api.core.type.reflect.GenericType;
 import jakarta.annotation.Nonnull;
 
+import java.math.BigDecimal;
 import java.nio.ByteBuffer;
-
-import static com.ing.data.cassandra.jdbc.utils.ByteBufferUtil.bytes;
-import static com.ing.data.cassandra.jdbc.utils.ByteBufferUtil.toDouble;
 
 /**
  * Manages the two-way conversion between the CQL type {@link DataTypes#DECIMAL} and the Java type {@link Double}.
@@ -56,16 +55,16 @@ public class DecimalToDoubleCodec extends AbstractCodec<Double> implements TypeC
         if (value == null) {
             return null;
         }
-        return bytes(value);
+        return TypeCodecs.DECIMAL.encode(BigDecimal.valueOf(value), protocolVersion);
     }
 
     @Override
     public Double decode(final ByteBuffer bytes, @Nonnull final ProtocolVersion protocolVersion) {
-        if (bytes == null) {
+        final BigDecimal value = TypeCodecs.DECIMAL.decode(bytes, protocolVersion);
+        if (value == null) {
             return null;
         }
-        // always duplicate the ByteBuffer instance before consuming it!
-        return toDouble(bytes.duplicate());
+        return value.doubleValue();
     }
 
     @Override
