@@ -30,6 +30,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 
 import javax.sql.rowset.serial.SerialBlob;
 import javax.sql.rowset.serial.SerialClob;
+import java.math.BigDecimal;
 import java.net.InetAddress;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
@@ -389,6 +390,27 @@ class PreparedStatementsUnitTest extends UsingCassandraContainerTest {
     void givenNullIdentifier_whenEnquote_throwNullPointerException() throws Exception {
         final Statement statement = sqlConnection.createStatement();
         assertThrows(NullPointerException.class, () -> statement.enquoteIdentifier(null, false));
+        statement.close();
+    }
+
+    @Test
+    void givenDecimalColumn_whenSetAndGetDouble_returnExpectedValue() throws Exception {
+        final Statement statement = sqlConnection.createStatement();
+        statement.execute("CREATE TABLE IF NOT EXISTS test_decimal (keyname int PRIMARY KEY, decimalValue decimal)");
+        statement.execute("INSERT INTO test_decimal (keyname, decimalValue) VALUES (1, 12.34)");
+        final PreparedStatement insertStatement = sqlConnection.prepareStatement(
+            "INSERT INTO test_decimal (keyname, decimalValue) VALUES (2, ?)");
+        insertStatement.setDouble(1, 12.34);
+        insertStatement.execute();
+        insertStatement.close();
+
+        for (int key = 1; key <= 2; key++) {
+            final ResultSet rs = statement.executeQuery("SELECT decimalValue FROM test_decimal WHERE keyname = " + key);
+            assertTrue(rs.next());
+            assertEquals(new BigDecimal("12.34"), rs.getBigDecimal("decimalValue"));
+            assertEquals(12.34, rs.getDouble("decimalValue"));
+            rs.close();
+        }
         statement.close();
     }
 }
